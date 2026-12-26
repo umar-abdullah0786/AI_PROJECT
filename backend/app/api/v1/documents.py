@@ -26,12 +26,12 @@ def list_documents(pid:str,u=Depends(current_user),db=Depends(get_db)):
 async def upload(pid:str,file:UploadFile=File(...),scope:str=Form("private"),u=Depends(current_user),db=Depends(get_db)):
     pid,_=scoped(db,u,pid,write=True)
     role(u,"patient")
-    if scope not in ("private","shared"):fail(422,"Invalid document scope.")
+    if scope not in ("private","shared"):fail(422,"Choose who can view this file.")
     data=await file.read(5*1024*1024+1)
-    if len(data)>5*1024*1024:fail(413,"File limit is 5 MB.")
+    if len(data)>5*1024*1024:fail(413,"Choose a file smaller than 5 MB.")
     signature={"application/pdf":b"%PDF-","image/png":b"\x89PNG\r\n\x1a\n","image/jpeg":b"\xff\xd8\xff"}
     mime=file.content_type or "";extension={"application/pdf":(".pdf",),"image/png":(".png",),"image/jpeg":(".jpeg",".jpg")}
-    if mime not in signature or not data.startswith(signature[mime]) or not (file.filename or "").lower().endswith(extension[mime]):fail(422,"Only valid PDF, PNG, or JPEG documents are accepted.")
+    if mime not in signature or not data.startswith(signature[mime]) or not (file.filename or "").lower().endswith(extension[mime]):fail(422,"Choose a PDF, PNG or JPEG file.")
     d=store(db,pid,u.id,file.filename or "file",mime,data,scope)
     audit(db,u,"document.upload","document",d.id,pid);return doc_view(d)
 @router.patch("/documents/{did}/share")
@@ -44,23 +44,23 @@ def download(did:str,u=Depends(current_user),db=Depends(get_db)):
 @router.get("/documents/{did}/extract")
 def extract(did:str,u=Depends(current_user),db=Depends(get_db)):
     d=authorized_doc(db,u,did)
-    if d.mime_type!="application/pdf":fail(422,"Text extraction works on text-based PDFs; scanned images require optional OCR.")
+    if d.mime_type!="application/pdf":fail(422,"This action reads text from PDFs. Use Read text from image for a picture.")
     try:
         r=PdfReader(str(path_for(d)))
-        if r.is_encrypted:fail(422,"Encrypted PDFs are not supported.")
+        if r.is_encrypted:fail(422,"This PDF is password protected. Remove the password and try again.")
         text="\n".join((p.extract_text() or "") for p in list(r.pages)[:15])[:12000]
-    except Exception:fail(422,"PDF text could not be extracted.")
+    except Exception:fail(422,"Text could not be read from this PDF. Try another PDF.")
     audit(db,u,"document.extract","document",d.id,d.patient_id)
-    return {"text":text,"limitation":"Extracted text only; no clinical interpretation. Maximum 15 pages."}
+    return {"text":text,"limitation":"Text read from the PDF only. This app does not interpret it as medical information. Up to 15 pages are read."}
 @router.post("/patients/{pid}/reports",status_code=201)
 def create_report(pid:str,item:ReportIn,u=Depends(current_user),db=Depends(get_db)):
     pid,p=scoped(db,u,pid,write=True);role(u,"patient");a=db.get(User,pid)
-    sections=[("Vitals",[f"{v.measured_at} | {v.vital_type} {v.value} {v.unit}" for v in rows(db,Vital,Vital.patient_id==pid,order=Vital.measured_at.desc(),limit=100)]),
+    sections=[("Health readings",[f"{v.measured_at} | {v.vital_type} {v.value} {v.unit}" for v in rows(db,Vital,Vital.patient_id==pid,order=Vital.measured_at.desc(),limit=100)]),
               ("Patient-reported conditions",[x.name+" ("+x.source_type+")" for x in rows(db,PatientCondition,PatientCondition.patient_id==pid)]),
               ("Allergies",[x.substance+" | "+x.reaction for x in rows(db,Allergy,Allergy.patient_id==pid)]),
-              ("Recorded medication",[x.name+" | "+x.dose+" | "+x.source_type for x in rows(db,Medication,Medication.patient_id==pid)]),
-              ("Research assessments",[str(x.created_at)+" | "+x.status+" | experimental, unvalidated" for x in rows(db,Assessment,Assessment.patient_id==pid)]),
-              ("Clinician notes",[x.note_type+": "+x.body for x in rows(db,ClinicalNote,ClinicalNote.patient_id==pid,limit=20)])]
+              ("Medicine history",[x.name+" | "+x.dose+" | "+x.source_type for x in rows(db,Medication,Medication.patient_id==pid)]),
+              ("Symptom checks",[str(x.created_at)+" | "+x.status+" | educational use only" for x in rows(db,Assessment,Assessment.patient_id==pid)]),
+              ("Doctor's notes",[x.note_type+": "+x.body for x in rows(db,ClinicalNote,ClinicalNote.patient_id==pid,limit=20)])]
     data=pdf_report(a.name,p.patient_code,sections)
     d=store(db,pid,u.id,"MediSense-summary.pdf","application/pdf",data,item.scope,"report")
     audit(db,u,"report.create","report",d.id,pid);return doc_view(d)
@@ -84,7 +84,7 @@ def ocr(did:str,u=Depends(current_user),db=Depends(get_db)):
     import pypdfium2
     d=authorized_doc(db,u,did);p=path_for(d)
     executable=shutil.which("tesseract")
-    if not executable:fail(503,"Install local Tesseract OCR and add it to PATH to enable scanned-text extraction.")
+    if not executable:fail(503,"Text reading is not ready on this device. Ask the app administrator to set it up.")
     try:
         with tempfile.TemporaryDirectory() as folder:
             paths=[]
@@ -95,13 +95,13 @@ def ocr(did:str,u=Depends(current_user),db=Depends(get_db)):
                     out=Path(folder)/f"page{i}.png";img.thumbnail((2200,2200));img.save(out);paths.append(out)
             else:
                 with Image.open(p) as img:
-                    if img.width*img.height>20000000:fail(422,"Image is too large for local OCR.")
+                    if img.width*img.height>20000000:fail(422,"This image is too large. Resize it and try again.")
                     img.thumbnail((2200,2200));out=Path(folder)/"image.png";img.convert("RGB").save(out);paths.append(out)
             result=[]
             for image in paths:
                 task=subprocess.run([executable,str(image),"stdout","-l","eng"],capture_output=True,text=True,timeout=15,check=True)
                 result.append(task.stdout[:4000])
     except HTTPException:raise
-    except Exception:fail(422,"OCR could not read this document.")
+    except Exception:fail(422,"Text could not be read from this file. Try a clearer image.")
     audit(db,u,"document.ocr","document",d.id,d.patient_id)
-    return {"text":"\n".join(result),"limitation":"Local OCR, up to three pages. Review extracted text manually; no medical interpretation."}
+    return {"text":"\n".join(result),"limitation":"Text read from up to three pages. Check the text yourself; this app does not give medical interpretation."}

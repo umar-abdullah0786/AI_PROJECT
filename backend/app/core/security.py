@@ -55,7 +55,7 @@ def current_session(credentials:HTTPAuthorizationCredentials|None=Depends(bearer
         if claims["type"]!="access":raise ValueError
     except (jwt.InvalidTokenError,ValueError):fail(401,"Session expired. Sign in again.")
     s=db.get(Session,claims["sid"]);u=db.get(User,claims["sub"])
-    if not s or not u or s.user_id!=u.id or s.revoked or s.expires_at<=now() or u.status!="active":fail(401,"Session expired or account inactive.")
+    if not s or not u or s.user_id!=u.id or s.revoked or s.expires_at<=now() or u.status!="active":fail(401,"Your sign-in ended or this account is turned off. Sign in again.")
     return u,s
 def current_user(session=Depends(current_session)):return session[0]
 def role(u,*roles):
@@ -73,13 +73,13 @@ def patient_scope(db,u,pid,write=False,doctor_only=False):
         if consent and consent.status=="active" and consent.revoked_at is None and consent.patient_id==pid and consent.grantee_id==u.id and consent.scope=="clinical_records":
             audit(db,u,"record.write" if write else "record.read","patient",pid,pid)
             return p
-    fail(403,"Patient record access is not authorized.")
+    fail(403,"You do not have permission to view this record.")
 attempts=defaultdict(deque); lock=Lock()
 def throttle(key,limit=10,window=60):
     with lock:
         q=attempts[key]; t=time.monotonic()
         while q and t-q[0]>window:q.popleft()
-        if len(q)>=limit:fail(429,"Too many attempts. Try again later.")
+        if len(q)>=limit:fail(429,"Too many tries. Wait a minute, then try again.")
         q.append(t)
         if len(attempts)>10000:
             expired=[k for k,v in attempts.items() if not v or t-v[-1]>window]

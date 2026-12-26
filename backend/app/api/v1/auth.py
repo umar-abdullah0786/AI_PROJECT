@@ -8,11 +8,11 @@ router=APIRouter(prefix="/auth",tags=["Authentication"])
 @router.post("/register",status_code=201)
 def register(item:Register,request:Request,db=Depends(get_db)):
     throttle("register:"+str(request.client.host if request.client else "unknown"),10,60)
-    if not item.agree_demo or not get_settings().demo_mode:fail(400,"Fictional academic-demo data only.")
+    if not item.agree_demo or not get_settings().demo_mode:fail(400,"Use sample information only.")
     email=item.email.lower()
     if "@" not in email:fail(422,"Enter an email address.")
     if db.scalar(select(User).where(User.email==email)):fail(409,"Email already registered.")
-    if item.role=="doctor" and not item.license_number:fail(422,"Enter a fictional license number.")
+    if item.role=="doctor" and not item.license_number:fail(422,"Enter a sample license number.")
     u=User(name=item.name,email=email,password_hash=password_hash(item.password),role=item.role)
     db.add(u);db.flush()
     if u.role=="patient":db.add(PatientProfile(user_id=u.id,patient_code="DEMO-"+u.id[:8].upper()))
@@ -25,7 +25,7 @@ def login(item:Login,request:Request,db=Depends(get_db)):
     throttle("login:"+str(request.client.host if request.client else "unknown")+":"+item.email.lower(),10,60)
     u=db.scalar(select(User).where(User.email==item.email.lower()))
     if not u or not verify_password(u.password_hash,item.password) or u.status!="active":
-        audit(db,None,"login.failed","user");db.commit();fail(401,"Invalid credentials or inactive account.")
+        audit(db,None,"login.failed","user");db.commit();fail(401,"Email or password is incorrect, or this account is turned off.")
     u.last_login_at=now();audit(db,u,"login","user",u.id)
     return create_session(db,u)
 

@@ -10,6 +10,6 @@ function mount(path='/'){return render(<QueryClientProvider client={new QueryCli
 describe('MediSense portal',()=>{
  beforeEach(()=>{m.session=null});
  it('displays sign in and sets demo credentials',()=>{mount();expect(screen.getByRole('heading',{name:'Welcome back'})).toBeInTheDocument();fireEvent.click(screen.getByRole('button',{name:'Patient'}));expect(screen.getByLabelText('Email address')).toHaveValue('patient@medisense.test')});
- it('signs in to role-specific patient navigation',async()=>{mount();fireEvent.click(screen.getByRole('button',{name:'Patient'}));fireEvent.click(screen.getByRole('button',{name:'Sign in'}));expect(await screen.findByRole('link',{name:'AI assessment'})).toBeInTheDocument();expect(screen.queryByText('User management')).not.toBeInTheDocument()});
- it('opens the actual assessment form',()=>{m.session={access_token:'a',refresh_token:'r',user:{id:'p1',name:'Sara Demo',role:'patient'}};mount('/assessment');expect(screen.getByRole('button',{name:'Analyse fictional symptoms'})).toBeDisabled();expect(screen.getByLabelText('Search symptoms')).toBeInTheDocument()});
+ it('signs in to role-specific patient navigation',async()=>{mount();fireEvent.click(screen.getByRole('button',{name:'Patient'}));fireEvent.click(screen.getByRole('button',{name:'Sign in'}));expect(await screen.findByRole('link',{name:'Symptom check'})).toBeInTheDocument();expect(screen.queryByText('User management')).not.toBeInTheDocument()});
+ it('opens the actual symptom check form',()=>{m.session={access_token:'a',refresh_token:'r',user:{id:'p1',name:'Sara Demo',role:'patient'}};mount('/assessment');expect(screen.getByRole('button',{name:'Check symptoms'})).toBeDisabled();expect(screen.getByLabelText('Search symptoms')).toBeInTheDocument()});
 });

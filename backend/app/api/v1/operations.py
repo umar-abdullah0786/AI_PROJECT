@@ -34,7 +34,7 @@ def appointment(item:AppointmentIn,u=Depends(current_user),db=Depends(get_db)):
         pid=item.patient_id;patient_scope(db,u,pid,write=True,doctor_only=True)
     when=iso_utc(item.scheduled_at);check_slot(db,item.doctor_id,when,item.duration)
     a=Appointment(patient_id=pid,doctor_id=item.doctor_id,scheduled_at=when,duration=item.duration,reason=item.reason,location_or_mode=item.location_or_mode,status="requested" if u.role=="patient" else "confirmed")
-    db.add(a);db.flush();notify(db,item.doctor_id if u.role=="patient" else pid,"Appointment scheduled","A fictional demo appointment was created.","appointment")
+    db.add(a);db.flush();notify(db,item.doctor_id if u.role=="patient" else pid,"Appointment scheduled","A sample appointment was created.","appointment")
     audit(db,u,"appointment.create","appointment",a.id,pid);return appt_output(db,a)
 @router.patch("/appointments/{aid}")
 def change_appointment(aid:str,item:AppointmentPatch,u=Depends(current_user),db=Depends(get_db)):
@@ -46,7 +46,7 @@ def change_appointment(aid:str,item:AppointmentPatch,u=Depends(current_user),db=
     if item.scheduled_at:
         when=iso_utc(item.scheduled_at);check_slot(db,a.doctor_id,when,a.duration,a.id);a.scheduled_at=when
     a.status=item.status
-    notify(db,a.doctor_id if u.role=="patient" else a.patient_id,"Appointment updated","A demo appointment was updated.","appointment")
+    notify(db,a.doctor_id if u.role=="patient" else a.patient_id,"Appointment updated","The appointment was updated.","appointment")
     audit(db,u,"appointment.update","appointment",a.id,a.patient_id,{"status":a.status});return appt_output(db,a)
 @router.post("/appointments/{aid}/cancel")
 def cancel(aid:str,u=Depends(current_user),db=Depends(get_db)):return change_appointment(aid,AppointmentPatch(status="cancelled"),u,db)
@@ -56,7 +56,7 @@ def notifications(u=Depends(current_user),db=Depends(get_db)):
     if u.role in ("patient","doctor"):
         f=Appointment.patient_id==u.id if u.role=="patient" else Appointment.doctor_id==u.id
         for a in rows(db,Appointment,f,Appointment.status=="confirmed",Appointment.scheduled_at>=now(),Appointment.scheduled_at<=now()+timedelta(days=1)):
-            body="Upcoming fictional appointment: "+a.id
+            body="Upcoming appointment: "+a.id
             if not db.scalar(select(Notification).where(Notification.user_id==u.id,Notification.type=="reminder",Notification.body==body)):
                 notify(db,u.id,"Appointment within 24 hours",body,"reminder")
         db.flush()
@@ -84,7 +84,7 @@ def admin_users(q:str=Query("",max_length=120),limit:int=Query(100,ge=1,le=200),
 @router.post("/admin/users",status_code=201)
 def admin_create_user(item:Register,u=Depends(current_user),db=Depends(get_db)):
     admin(u)
-    if not item.agree_demo or "@" not in item.email:fail(422,"Fictional demo account and email required.")
+    if not item.agree_demo or "@" not in item.email:fail(422,"This account must use sample information. Enter a valid email address.")
     if db.scalar(select(User).where(User.email==item.email.lower())):fail(409,"Email already registered.")
     a=User(name=item.name,email=item.email.lower(),password_hash=password_hash(item.password),role=item.role);db.add(a);db.flush()
     if item.role=="patient":db.add(PatientProfile(user_id=a.id,patient_code="DEMO-"+a.id[:8].upper()))
@@ -108,7 +108,7 @@ def verify_doctor(uid:str,item:VerifyIn,u=Depends(current_user),db=Depends(get_d
     if not d:fail(404,"Doctor not found.")
     d.verification_status=item.status;d.verification_reason=item.reason;d.approved_at=now() if item.status=="approved" else None
     audit(db,u,"admin.doctor_verify","doctor",uid,details={"status":item.status})
-    notify(db,uid,"Verification updated","Demo doctor verification status: "+item.status,"verification");return record(d)
+    notify(db,uid,"Doctor approval updated","Your doctor approval status is: "+item.status,"verification");return record(d)
 @router.get("/admin/access")
 def admin_access(u=Depends(current_user),db=Depends(get_db)):
     admin(u);return records(rows(db,DoctorPatientLink,order=DoctorPatientLink.start_at.desc()))
@@ -122,4 +122,4 @@ def admin_models(u=Depends(current_user),db=Depends(get_db)):
 
 @router.get("/help")
 def help_topics(u=Depends(current_user)):
-    return [{"topic":"privacy","question":"Who can see patient records?","answer":"Patients own their records. Approved doctors need active consent. Administrators see operational data, not clinical notes."},{"topic":"assessment","question":"What does an assessment mean?","answer":"It demonstrates the original research classifier on fictional data. Results are not clinically validated or diagnoses, and do not provide treatment advice."},{"topic":"vitals","question":"How are trends calculated?","answer":"The latest and previous stored measurements are compared in the same unit. No health forecast or interpretation is inferred."},{"topic":"documents","question":"How do reports and OCR work?","answer":"Generate a PDF summary, or upload a fictional PDF/image and extract text locally. Private documents are visible only to their owner, unless shared."},{"topic":"appointments","question":"How do appointments work?","answer":"Patients request appointments from approved doctors. Doctors may confirm, complete, or propose a new time."}]
+    return [{"topic":"privacy","question":"Who can see health records?","answer":"You control who can view your records. An approved doctor needs your permission. Admins cannot view private health details."},{"topic":"assessment","question":"What does a symptom check mean?","answer":"It shows possible conditions for learning. It is not a diagnosis and does not provide treatment advice."},{"topic":"vitals","question":"How are health trends calculated?","answer":"The app compares recent saved readings in the same unit. It does not predict future health."},{"topic":"documents","question":"How do reports and text reading work?","answer":"Create a PDF summary or upload a sample PDF or image to read text. Private files are visible only to you unless you share them."},{"topic":"appointments","question":"How do appointments work?","answer":"Patients request appointments with approved doctors. Doctors can confirm, finish or change the time."}]

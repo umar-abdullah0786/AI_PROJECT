@@ -28,7 +28,7 @@ def pdf_report(name,code,sections):
         nonlocal y
         c.setFillColorRGB(.06,.18,.27);c.rect(0,height-95,width,95,fill=1,stroke=0)
         c.setFillColorRGB(1,1,1);c.setFont("Helvetica-Bold",20);c.drawString(40,height-42,"MediSense AI | Patient Summary")
-        c.setFont("Helvetica",10);c.drawString(40,height-63,"FICTIONAL ACADEMIC DEMO • NOT FOR CLINICAL USE")
+        c.setFont("Helvetica",10);c.drawString(40,height-63,"SAMPLE DATA • FOR EDUCATIONAL USE ONLY")
         y=height-120;c.setFillColorRGB(0,0,0)
     def line(text,bold=False):
         nonlocal y
@@ -41,5 +41,5 @@ def pdf_report(name,code,sections):
     for title,entries in sections:
         y-=8;line(title,True)
         for x in entries or ["No entries recorded."]:line(x)
-    line("Experimental research only. No diagnosis, forecast or treatment recommendation.")
+    line("For educational use only. This report is not a diagnosis and gives no treatment advice.")
     c.save();return memory.getvalue()

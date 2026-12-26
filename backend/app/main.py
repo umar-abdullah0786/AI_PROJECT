@@ -7,10 +7,10 @@ from app.schemas.status import Health
 VERSION = "1.0.0"
 settings = get_settings()
 if settings.app_env != "development":
-    raise RuntimeError("This academic demo is restricted to local development.")
+    raise RuntimeError("This learning app is restricted to local use.")
 app = FastAPI(
     title="MediSense AI", version=VERSION,
-    description="Fictional academic demo. Experimental ML only; not a diagnostic or clinical system.",
+    description="Educational sample app. Symptom check results are not medical diagnoses.",
     docs_url="/docs" if settings.app_env == "development" else None,
     redoc_url="/redoc" if settings.app_env == "development" else None,
     openapi_url="/openapi.json" if settings.app_env == "development" else None,

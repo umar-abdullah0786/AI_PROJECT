@@ -63,7 +63,7 @@ def grant(item:DoctorAccess,u=Depends(current_user),db=Depends(get_db)):
     if link:link.consent_id=c.id;link.status="active";link.start_at=now();link.end_at=None
     else:link=DoctorPatientLink(patient_id=u.id,doctor_id=item.doctor_id,consent_id=c.id);db.add(link)
     db.flush();audit(db,u,"consent.granted","consent",c.id,u.id)
-    notify(db,item.doctor_id,"New patient access","A fictional patient granted record access.","consent")
+    notify(db,item.doctor_id,"New record permission","A patient gave you permission to view health records.","consent")
     return record(link)
 @router.post("/patients/me/access/{link_id}/revoke")
 def revoke(link_id:str,u=Depends(current_user),db=Depends(get_db)):
@@ -99,12 +99,12 @@ def medication(pid:str,item:MedicationIn,u=Depends(current_user),db=Depends(get_
 def vitals(pid:str,limit:int=Query(200,ge=1,le=200),offset:int=Query(0,ge=0),u=Depends(current_user),db=Depends(get_db)):
     pid,_=scoped(db,u,pid);return records(rows(db,Vital,Vital.patient_id==pid,limit=limit,offset=offset,order=Vital.measured_at.desc()))
 def add_vital(db,u,pid,item):
-    if item.source=="clinician_entered" and u.role!="doctor":fail(403,"Only doctors can enter clinician-sourced records.")
+    if item.source=="clinician_entered" and u.role!="doctor":fail(403,"Only doctors can add doctor-entered readings.")
     if u.role=="doctor" and item.source=="patient_entered":item.source="clinician_entered"
     if item.corrected_from_id:
         old=db.get(Vital,item.corrected_from_id)
-        if not old or old.patient_id!=pid or old.vital_type!=item.vital_type:fail(422,"Correction target invalid.")
-        if db.scalar(select(Vital).where(Vital.corrected_from_id==old.id)):fail(409,"This record was already corrected.")
+        if not old or old.patient_id!=pid or old.vital_type!=item.vital_type:fail(422,"Choose the reading you want to fix.")
+        if db.scalar(select(Vital).where(Vital.corrected_from_id==old.id)):fail(409,"This reading has already been fixed.")
     data=item.model_dump();data["measured_at"]=iso_utc(item.measured_at)
     r=Vital(patient_id=pid,entered_by=u.id,**data);db.add(r);db.flush();audit(db,u,"vital.add","vital",r.id,pid);return r
 @router.post("/patients/{pid}/vitals",status_code=201)
@@ -113,14 +113,14 @@ def create_vital(pid:str,item:VitalIn,u=Depends(current_user),db=Depends(get_db)
 @router.post("/patients/{pid}/vitals/import",status_code=201)
 async def import_vitals(pid:str,file:UploadFile=File(...),u=Depends(current_user),db=Depends(get_db)):
     pid,_=scoped(db,u,pid,write=True)
-    if not (file.filename or "").lower().endswith(".csv"):fail(422,"Upload a CSV file.")
+    if not (file.filename or "").lower().endswith(".csv"):fail(422,"Choose a file with the .csv ending.")
     raw=await file.read(200001)
-    if len(raw)>200000:fail(413,"Maximum CSV size is 200 KB.")
+    if len(raw)>200000:fail(413,"Choose a CSV file smaller than 200 KB.")
     try:
         data=list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
-        if not data or len(data)>200:raise ValueError("Use 1–200 rows.")
+        if not data or len(data)>200:raise ValueError("Use between 1 and 200 rows.")
         items=[VitalIn.model_validate({**{k:r[k] for k in ("vital_type","value","unit","measured_at")},"source":"device_import"}) for r in data]
-    except (ValueError,KeyError,UnicodeError):fail(422,"CSV must contain valid vital_type,value,unit,measured_at columns.")
+    except (ValueError,KeyError,UnicodeError):fail(422,"The CSV must have these columns: vital_type, value, unit and measured_at.")
     for item in items:add_vital(db,u,pid,item)
     return {"imported":len(items)}
 @router.get("/patients/{pid}/vitals/trends")
@@ -137,7 +137,7 @@ def create_note(pid:str,item:NoteIn,u=Depends(current_user),db=Depends(get_db)):
         prev=db.get(ClinicalNote,item.amended_from_id)
         if not prev or prev.patient_id!=pid or prev.doctor_id!=u.id:fail(422,"Invalid amendment target.")
     r=ClinicalNote(patient_id=pid,doctor_id=u.id,**item.model_dump());db.add(r);db.flush();audit(db,u,"note.add","note",r.id,pid)
-    notify(db,pid,"New clinician note","A fictional clinician added a note.","clinical_note");return record(r)
+    notify(db,pid,"New doctor note","A doctor added a note.","clinical_note");return record(r)
 @router.get("/patients/{pid}/timeline")
 def timeline(pid:str,u=Depends(current_user),db=Depends(get_db)):
     pid,_=scoped(db,u,pid);out=[]

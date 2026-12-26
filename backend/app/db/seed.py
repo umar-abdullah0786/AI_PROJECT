@@ -25,17 +25,17 @@ def seed(db):
             u=User(name=name,email=email,role=role_,password_hash=password_hash(DEMO_PASSWORD))
             db.add(u);db.flush()
             if role_=="patient":db.add(PatientProfile(user_id=u.id,patient_code="DEMO-"+u.id[:8].upper()))
-            if role_=="doctor":db.add(DoctorProfile(user_id=u.id,specialization="General practice (fictional)",license_number="DEMO-"+u.id[:8],workplace="Demo clinic",verification_status="approved" if email=="doctor@medisense.test" else "pending"))
+            if role_=="doctor":db.add(DoctorProfile(user_id=u.id,specialization="General practice (sample)",license_number="DEMO-"+u.id[:8],workplace="Sample clinic",verification_status="approved" if email=="doctor@medisense.test" else "pending"))
         users[email]=u
     db.flush();p=users["patient@medisense.test"];doctor=users["doctor@medisense.test"]
     if not db.scalar(select(DoctorPatientLink).where(DoctorPatientLink.patient_id==p.id,DoctorPatientLink.doctor_id==doctor.id)):
         c=Consent(patient_id=p.id,grantee_id=doctor.id);db.add(c);db.flush();db.add(DoctorPatientLink(patient_id=p.id,doctor_id=doctor.id,consent_id=c.id))
     if not db.scalar(select(Vital).where(Vital.patient_id==p.id)):
         for typ,unit,values in [("pulse","bpm",[72,76,74,78,73]),("temperature","°C",[36.6,36.8,36.7,36.9,36.7]),("weight","kg",[62,62.1,62.3,62.2,62.4]),("spo2","%",[98,97,98,99,98])]:
-            for i,v in enumerate(values):db.add(Vital(patient_id=p.id,entered_by=p.id,vital_type=typ,value=v,unit=unit,measured_at=now()-timedelta(days=4-i),source="patient_entered",notes="Fictional seed"))
-        db.add(Allergy(patient_id=p.id,entered_by=p.id,substance="Fictional example allergen",reaction="Demo record"))
-        db.add(Appointment(patient_id=p.id,doctor_id=doctor.id,scheduled_at=now()+timedelta(days=2),status="confirmed",reason="Fictional follow-up"))
-        db.add(Notification(user_id=p.id,type="welcome",title="Welcome to MediSense",body="Fictional academic demonstration. Record only synthetic data."))
+            for i,v in enumerate(values):db.add(Vital(patient_id=p.id,entered_by=p.id,vital_type=typ,value=v,unit=unit,measured_at=now()-timedelta(days=4-i),source="patient_entered",notes="Sample reading"))
+        db.add(Allergy(patient_id=p.id,entered_by=p.id,substance="Sample allergen",reaction="Sample record"))
+        db.add(Appointment(patient_id=p.id,doctor_id=doctor.id,scheduled_at=now()+timedelta(days=2),status="confirmed",reason="Sample follow-up"))
+        db.add(Notification(user_id=p.id,type="welcome",title="Welcome to MediSense",body="For educational use. Enter sample information only."))
     db.flush()
 def main():
     with session_factory()() as db,db.begin():seed(db)

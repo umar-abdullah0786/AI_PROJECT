@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     database_url: str
     jwt_secret: str = "change-this-local-demo-secret-9ae157b5347d47c88b0e2f"
     demo_mode: bool = True
+    context_model_enabled: bool = False
     storage_dir: Path = Path(__file__).resolve().parents[2] / "private_storage"
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
 

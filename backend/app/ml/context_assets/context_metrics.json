@@ -1,0 +1,214 @@
+{
+  "dataset": "Synthea v3.4.0 synthetic illness episodes, source simulation not clinical validation",
+  "cases": 7357,
+  "patient_groups": 621,
+  "train_cases": 5486,
+  "test_cases": 1871,
+  "train_groups": 465,
+  "test_groups": 156,
+  "overlap_patient_groups": 0,
+  "class_counts": {
+    "viral sinusitis": 2729,
+    "perennial allergic rhinitis": 32,
+    "streptococcal sore throat": 465,
+    "acute viral pharyngitis": 1692,
+    "acute bronchitis": 1381,
+    "acute infective cystitis": 305,
+    "acute bacterial sinusitis": 140,
+    "sinusitis": 167,
+    "chronic sinusitis": 128,
+    "ischemic heart disease": 96,
+    "child attention deficit disorder": 58,
+    "childhood asthma": 32,
+    "hyperlipidemia": 68,
+    "sleep disorder": 36,
+    "recurrent urinary tract infection": 28
+  },
+  "test_classification_report": {
+    "acute bacterial sinusitis": {
+      "precision": 0.21052631578947367,
+      "recall": 0.15384615384615385,
+      "f1-score": 0.17777777777777778,
+      "support": 26.0
+    },
+    "acute bronchitis": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 357.0
+    },
+    "acute infective cystitis": {
+      "precision": 0.9310344827586207,
+      "recall": 0.9759036144578314,
+      "f1-score": 0.9529411764705882,
+      "support": 83.0
+    },
+    "acute viral pharyngitis": {
+      "precision": 0.9838709677419355,
+      "recall": 0.9816091954022989,
+      "f1-score": 0.9827387802071347,
+      "support": 435.0
+    },
+    "child attention deficit disorder": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 13.0
+    },
+    "childhood asthma": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 6.0
+    },
+    "chronic sinusitis": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 33.0
+    },
+    "hyperlipidemia": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    },
+    "ischemic heart disease": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 21.0
+    },
+    "perennial allergic rhinitis": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 6.0
+    },
+    "recurrent urinary tract infection": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 6.0
+    },
+    "sinusitis": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 38.0
+    },
+    "sleep disorder": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 8.0
+    },
+    "streptococcal sore throat": {
+      "precision": 0.9292035398230089,
+      "recall": 0.9375,
+      "f1-score": 0.9333333333333333,
+      "support": 112.0
+    },
+    "viral sinusitis": {
+      "precision": 0.9198931909212283,
+      "recall": 0.9745403111739745,
+      "f1-score": 0.9464285714285714,
+      "support": 707.0
+    },
+    "accuracy": 0.946018172100481,
+    "macro avg": {
+      "precision": 0.7983018998022845,
+      "recall": 0.8015599516586839,
+      "f1-score": 0.7995479759478271,
+      "support": 1871.0
+    },
+    "weighted avg": {
+      "precision": 0.9241949223349648,
+      "recall": 0.946018172100481,
+      "f1-score": 0.9347226309955734,
+      "support": 1871.0
+    }
+  },
+  "full_context": {
+    "accuracy": 0.946018172100481,
+    "macro_f1": 0.7995479759478271,
+    "top3_accuracy": 1.0
+  },
+  "symptom_only": {
+    "accuracy": 0.6413682522715125,
+    "macro_f1": 0.755128013976934,
+    "top3_accuracy": 0.9994655264564404
+  },
+  "group_feature_importance": {
+    "allergy": 0.015198944858414293,
+    "condition": 0.0680750669104423,
+    "medicine": 0.05948717217947251,
+    "symptom": 0.7607969674378942,
+    "vital": 0.08188811679059209,
+    "vital_present": 0.014553731823184876
+  },
+  "features_per_group": {
+    "allergy": 19,
+    "condition": 127,
+    "medicine": 128,
+    "symptom": 39,
+    "vital": 9,
+    "vital_present": 9
+  },
+  "context_nonempty_cases": {
+    "conditions": 6854,
+    "allergies": 1042,
+    "medicines": 6972,
+    "vitals": 5897
+  },
+  "sklearn_version": "1.9.1",
+  "data_sha256": "ecf69d49b2f48c9e30bdde6aaeaf916b5062e50840df59327344169468ad33a0",
+  "care_setting": {
+    "meaning": "Retrospective simulator encounter setting, not urgency or normal health.",
+    "train_counts": {
+      "doctor_visit": 5200,
+      "routine_visit": 54,
+      "emergency_visit": 14
+    },
+    "test_counts": {
+      "doctor_visit": 1772,
+      "routine_visit": 29,
+      "emergency_visit": 6
+    },
+    "classification_report": {
+      "doctor_visit": {
+        "precision": 0.9931192660550459,
+        "recall": 0.9774266365688488,
+        "f1-score": 0.9852104664391353,
+        "support": 1772.0
+      },
+      "emergency_visit": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 6.0
+      },
+      "routine_visit": {
+        "precision": 0.3442622950819672,
+        "recall": 0.7241379310344828,
+        "f1-score": 0.4666666666666667,
+        "support": 29.0
+      },
+      "accuracy": 0.9701162147205312,
+      "macro avg": {
+        "precision": 0.44579385371233765,
+        "recall": 0.5671881892011105,
+        "f1-score": 0.48395904436860065,
+        "support": 1807.0
+      },
+      "weighted avg": {
+        "precision": 0.9794083818521961,
+        "recall": 0.9701162147205312,
+        "f1-score": 0.9736171997030887,
+        "support": 1807.0
+      }
+    },
+    "macro_f1": 0.48395904436860065,
+    "accuracy": 0.9701162147205312
+  }
+}
