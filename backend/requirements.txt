@@ -1,0 +1,17 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.32,<1
+pydantic-settings>=2.6,<3
+SQLAlchemy>=2.0,<2.1
+alembic>=1.13,<2
+PyMySQL[rsa]>=1.1,<2
+argon2-cffi>=23.1,<26
+PyJWT>=2.10,<3
+python-multipart>=0.0.18,<1
+reportlab>=4.2,<5
+pypdf>=5,<7
+numpy>=1.26,<3
+pandas>=2.1,<4
+scikit-learn==1.9.1
+joblib>=1.3,<2
+Pillow>=10,<13
+pypdfium2>=4,<7

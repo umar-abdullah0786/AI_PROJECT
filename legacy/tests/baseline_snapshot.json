@@ -1,0 +1,333 @@
+{
+  "sklearn_version": "1.9.1",
+  "sha256": "a78c126b05a08ffd9f609499719799d4d7dd261468fc2136e07bcdf9ab3b2997",
+  "ordered_symptoms": [
+    "itching",
+    "skin_rash",
+    "nodal_skin_eruptions",
+    "continuous_sneezing",
+    "shivering",
+    "chills",
+    "joint_pain",
+    "stomach_pain",
+    "acidity",
+    "ulcers_on_tongue",
+    "muscle_wasting",
+    "vomiting",
+    "burning_micturition",
+    "spotting_urination",
+    "fatigue",
+    "weight_gain",
+    "anxiety",
+    "cold_hands_and_feets",
+    "mood_swings",
+    "weight_loss",
+    "restlessness",
+    "lethargy",
+    "patches_in_throat",
+    "irregular_sugar_level",
+    "cough",
+    "high_fever",
+    "sunken_eyes",
+    "breathlessness",
+    "sweating",
+    "dehydration",
+    "indigestion",
+    "headache",
+    "yellowish_skin",
+    "dark_urine",
+    "nausea",
+    "loss_of_appetite",
+    "pain_behind_the_eyes",
+    "back_pain",
+    "constipation",
+    "abdominal_pain",
+    "diarrhoea",
+    "mild_fever",
+    "yellow_urine",
+    "yellowing_of_eyes",
+    "acute_liver_failure",
+    "fluid_overload",
+    "swelling_of_stomach",
+    "swelled_lymph_nodes",
+    "malaise",
+    "blurred_and_distorted_vision",
+    "phlegm",
+    "throat_irritation",
+    "redness_of_eyes",
+    "sinus_pressure",
+    "runny_nose",
+    "congestion",
+    "chest_pain",
+    "weakness_in_limbs",
+    "fast_heart_rate",
+    "pain_during_bowel_movements",
+    "pain_in_anal_region",
+    "bloody_stool",
+    "irritation_in_anus",
+    "neck_pain",
+    "dizziness",
+    "cramps",
+    "bruising",
+    "obesity",
+    "swollen_legs",
+    "swollen_blood_vessels",
+    "puffy_face_and_eyes",
+    "enlarged_thyroid",
+    "brittle_nails",
+    "swollen_extremeties",
+    "excessive_hunger",
+    "extra_marital_contacts",
+    "drying_and_tingling_lips",
+    "slurred_speech",
+    "knee_pain",
+    "hip_joint_pain",
+    "muscle_weakness",
+    "stiff_neck",
+    "swelling_joints",
+    "movement_stiffness",
+    "spinning_movements",
+    "loss_of_balance",
+    "unsteadiness",
+    "weakness_of_one_body_side",
+    "loss_of_smell",
+    "bladder_discomfort",
+    "foul_smell_of_urine",
+    "continuous_feel_of_urine",
+    "passage_of_gases",
+    "internal_itching",
+    "toxic_look_(typhos)",
+    "depression",
+    "irritability",
+    "muscle_pain",
+    "altered_sensorium",
+    "red_spots_over_body",
+    "belly_pain",
+    "abnormal_menstruation",
+    "dischromic_patches",
+    "watering_from_eyes",
+    "increased_appetite",
+    "polyuria",
+    "family_history",
+    "mucoid_sputum",
+    "rusty_sputum",
+    "lack_of_concentration",
+    "visual_disturbances",
+    "receiving_blood_transfusion",
+    "receiving_unsterile_injections",
+    "coma",
+    "stomach_bleeding",
+    "distention_of_abdomen",
+    "history_of_alcohol_consumption",
+    "fluid_overload.1",
+    "blood_in_sputum",
+    "prominent_veins_on_calf",
+    "palpitations",
+    "painful_walking",
+    "pus_filled_pimples",
+    "blackheads",
+    "scurring",
+    "skin_peeling",
+    "silver_like_dusting",
+    "small_dents_in_nails",
+    "inflammatory_nails",
+    "blister",
+    "red_sore_around_nose",
+    "yellow_crust_ooze"
+  ],
+  "model_name": "Logistic Regression",
+  "cases": [
+    {
+      "input": [
+        "high_fever",
+        "headache",
+        "vomiting"
+      ],
+      "output": {
+        "top": [
+          {
+            "disease": "Malaria",
+            "prob": 0.17712165352460085,
+            "tier": 1
+          },
+          {
+            "disease": "Paralysis (brain hemorrhage)",
+            "prob": 0.14361303457754396,
+            "tier": 2
+          },
+          {
+            "disease": "Paroxysmal positional vertigo",
+            "prob": 0.08700132568020257,
+            "tier": 0
+          }
+        ],
+        "urgency": 2,
+        "urgency_name": "Emergency",
+        "confidence": 0.17712165352460085,
+        "inconclusive": true,
+        "n_symptoms": 3,
+        "why": [
+          [
+            "high_fever",
+            0.10708758959072703
+          ],
+          [
+            "vomiting",
+            0.09554092917713042
+          ],
+          [
+            "headache",
+            0.06241661968867682
+          ]
+        ],
+        "follow_up": [
+          "nausea",
+          "fatigue",
+          "chills",
+          "muscle_pain",
+          "diarrhoea"
+        ]
+      }
+    },
+    {
+      "input": [
+        "itching",
+        "skin_rash"
+      ],
+      "output": {
+        "top": [
+          {
+            "disease": "Fungal infection",
+            "prob": 0.35461400286687456,
+            "tier": 0
+          },
+          {
+            "disease": "Drug Reaction",
+            "prob": 0.23174407559582919,
+            "tier": 1
+          },
+          {
+            "disease": "Acne",
+            "prob": 0.059818510575444885,
+            "tier": 0
+          }
+        ],
+        "urgency": 1,
+        "urgency_name": "See a doctor soon",
+        "confidence": 0.35461400286687456,
+        "inconclusive": true,
+        "n_symptoms": 2,
+        "why": [
+          [
+            "itching",
+            0.21297430856642038
+          ],
+          [
+            "skin_rash",
+            0.18906559752422594
+          ]
+        ],
+        "follow_up": [
+          "nodal_skin_eruptions",
+          "dischromic_patches",
+          "burning_micturition",
+          "stomach_pain",
+          "spotting_urination"
+        ]
+      }
+    },
+    {
+      "input": [
+        "cough"
+      ],
+      "output": {
+        "top": [
+          {
+            "disease": "Bronchial Asthma",
+            "prob": 0.15279149150303853,
+            "tier": 1
+          },
+          {
+            "disease": "GERD",
+            "prob": 0.13444269002240242,
+            "tier": 0
+          },
+          {
+            "disease": "Pneumonia",
+            "prob": 0.055349960066372834,
+            "tier": 1
+          }
+        ],
+        "urgency": 1,
+        "urgency_name": "See a doctor soon",
+        "confidence": 0.15279149150303853,
+        "inconclusive": true,
+        "n_symptoms": 1,
+        "why": [
+          [
+            "cough",
+            0.15279149150303853
+          ]
+        ],
+        "follow_up": [
+          "fatigue",
+          "high_fever",
+          "vomiting",
+          "chest_pain",
+          "breathlessness"
+        ]
+      }
+    },
+    {
+      "input": [
+        "chest_pain",
+        "vomiting",
+        "breathlessness",
+        "sweating"
+      ],
+      "output": {
+        "top": [
+          {
+            "disease": "Heart attack",
+            "prob": 0.9781940303936356,
+            "tier": 2
+          },
+          {
+            "disease": "Tuberculosis",
+            "prob": 0.004644415530949451,
+            "tier": 1
+          },
+          {
+            "disease": "Malaria",
+            "prob": 0.0030459386447814246,
+            "tier": 1
+          }
+        ],
+        "urgency": 2,
+        "urgency_name": "Emergency",
+        "confidence": 0.9781940303936356,
+        "inconclusive": false,
+        "n_symptoms": 4,
+        "why": [
+          [
+            "sweating",
+            0.17758373138918349
+          ],
+          [
+            "breathlessness",
+            0.10234387867253425
+          ],
+          [
+            "chest_pain",
+            0.09457216806441993
+          ],
+          [
+            "vomiting",
+            0.03363832010343337
+          ]
+        ],
+        "follow_up": []
+      }
+    }
+  ]
+}
